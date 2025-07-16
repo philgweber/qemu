@@ -94,6 +94,7 @@ enum {
     SBSA_SECURE_MEM,
     SBSA_AHCI,
     SBSA_XHCI,
+    SBSA_PHYSMEM,
 };
 
 struct SBSAMachineState {
@@ -132,6 +133,7 @@ static const MemMapEntry sbsa_ref_memmap[] = {
     /* Space here reserved for more SMMUs */
     [SBSA_AHCI] =               { 0x60100000, 0x00010000 },
     [SBSA_XHCI] =               { 0x60110000, 0x00010000 },
+    [SBSA_PHYSMEM] =            { 0x70000000, 0x00001000 },
     /* Space here reserved for other devices */
     [SBSA_PCIE_PIO] =           { 0x7fff0000, 0x00010000 },
     /* 32-bit address PCIE MMIO space */
@@ -709,6 +711,14 @@ static void create_secure_ec(MemoryRegion *mem)
                                 sysbus_mmio_get_region(s, 0));
 }
 
+static void create_physmem(hwaddr addr)
+{
+    DeviceState *dev = qdev_new("phys-mem");
+    sysbus_realize_and_unref(SYS_BUS_DEVICE(dev), &error_fatal);
+    sysbus_mmio_map(SYS_BUS_DEVICE(dev), 0, addr);
+    printf("Physical Memory device: 0x%lx\n", addr);
+}
+
 static void sbsa_ref_init(MachineState *machine)
 {
     unsigned int smp_cpus = machine->smp.cpus;
@@ -822,6 +832,8 @@ static void sbsa_ref_init(MachineState *machine)
     create_ahci(sms);
 
     create_xhci(sms);
+
+    create_physmem(sbsa_ref_memmap[SBSA_PHYSMEM].base);
 
     create_pcie(sms);
 
