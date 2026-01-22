@@ -48,6 +48,7 @@
 #include "hw/usb/usb.h"
 #include "hw/usb/xhci.h"
 #include "hw/char/pl011.h"
+#include "hw/char/uart_proxy.h"
 #include "hw/watchdog/sbsa_gwdt.h"
 #include "net/net.h"
 #include "qobject/qlist.h"
@@ -735,6 +736,9 @@ static void sbsa_ref_init(MachineState *machine)
         error_report("sbsa-ref: KVM is not supported for this machine");
         exit(1);
     }
+
+    /* Allow dynamic sysbus device `uart-proxy` for user -device instantiation */
+    machine_class_allow_dynamic_sysbus_dev(mc, TYPE_UART_PROXY_MMIO);
 
     /*
      * The Secure view of the world is the same as the NonSecure,
